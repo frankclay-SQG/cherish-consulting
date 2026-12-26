@@ -4,6 +4,7 @@ import { Phone, ChevronDown, ChevronUp, ChevronRight, ExternalLink } from "lucid
 import { SiteNav } from "../components/SiteNav";
 import { SiteFooter } from "../components/SiteFooter";
 import { CookieBanner } from "../components/CookieBanner";
+import { dotFaqs } from "../content/faqs";
 
 function StarDivider({ count = 3, className = "" }: { count?: number; className?: string }) {
   return (
@@ -38,41 +39,6 @@ const sapSteps = [
   },
 ];
 
-const faqs: { q: string; a: string }[] = [
-  {
-    q: "What is a DOT Substance Abuse Professional (SAP)?",
-    a: "A SAP is a licensed professional who evaluates employees who have violated DOT drug and alcohol regulations. The SAP determines what assistance is needed before the employee can return to safety-sensitive functions. Dr. Cherich is a qualified SAP under 49 CFR Part 40.",
-  },
-  {
-    q: "Who needs a SAP evaluation?",
-    a: "Any DOT-regulated employee (CDL drivers, aviation, transit, pipeline, railroad workers) who tests positive for drugs or alcohol, refuses a test, or otherwise violates DOT drug and alcohol regulations must complete the SAP process before returning to safety-sensitive duties.",
-  },
-  {
-    q: "What is the FMCSA Drug & Alcohol Clearinghouse?",
-    a: "The Clearinghouse is the FMCSA's secure online database of drug and alcohol program violations by CDL drivers. When a violation is recorded, the driver is placed in prohibited status and cannot operate a commercial motor vehicle. Completing the SAP process with a qualified SAP is what moves a driver out of prohibited status. Drivers must register at clearinghouse.fmcsa.dot.gov and designate their SAP so evaluation and return-to-duty milestones are reported correctly.",
-  },
-  {
-    q: "How does a CDL driver get their driving privilege back?",
-    a: "A CDL driver in prohibited status must complete the full SAP process: an initial evaluation, the recommended education or treatment, a follow-up evaluation, and a negative return-to-duty test administered by the employer. Dr. Cherich conducts the CDL evaluations and assessments required at each stage and reports the results to the Clearinghouse, so the driver can be restored to safety-sensitive duties.",
-  },
-  {
-    q: "Is the SAP process the same as treatment?",
-    a: "No. The SAP is an independent evaluator — not a treating clinician. The SAP determines what education or treatment is needed and verifies compliance. Actual treatment is provided by a separate program or provider.",
-  },
-  {
-    q: "How long does the SAP process take?",
-    a: "Timelines vary based on the recommended education or treatment program. The initial evaluation is typically completed within a few business days of scheduling. Follow-up evaluations occur after the recommended program is completed.",
-  },
-  {
-    q: "Does Dr. Cherich serve employers and employees?",
-    a: "Yes. Dr. Cherich works with both individual employees referred by employers and with companies seeking a qualified SAP for their drug and alcohol program compliance needs.",
-  },
-  {
-    q: "What happens if an employee does not complete the SAP process?",
-    a: "The employee cannot return to DOT safety-sensitive functions. Failure to comply with the SAP's recommendations is a violation of DOT regulations and may result in permanent disqualification.",
-  },
-];
-
 function FAQItem({ q, a }: { q: string; a: string }) {
   const [open, setOpen] = useState(false);
   return (
@@ -91,11 +57,10 @@ function FAQItem({ q, a }: { q: string; a: string }) {
           <ChevronDown size={14} className="text-foreground/40 flex-shrink-0" />
         )}
       </button>
-      {open && (
-        <p className="text-[0.9rem] text-foreground/60 leading-relaxed pb-5">
-          {a}
-        </p>
-      )}
+      {/* Always in the HTML so search engines can read the answer; hidden until opened. */}
+      <p hidden={!open} className="text-[0.9rem] text-foreground/60 leading-relaxed pb-5">
+        {a}
+      </p>
     </div>
   );
 }
@@ -250,7 +215,7 @@ export default function DOTEvaluationsPage() {
             </a>
             <p className="text-[10px] text-muted-foreground mt-5 leading-relaxed">
               clearinghouse.fmcsa.dot.gov is an official U.S. Department of Transportation site.
-              Cherish Consulting is not affiliated with the FMCSA.
+              Cherich Consulting is not affiliated with the FMCSA.
             </p>
           </div>
         </div>
@@ -353,7 +318,7 @@ export default function DOTEvaluationsPage() {
             DOT SAP — Common Questions
           </h2>
           <div>
-            {faqs.map((faq) => (
+            {dotFaqs.map((faq) => (
               <FAQItem key={faq.q} q={faq.q} a={faq.a} />
             ))}
           </div>

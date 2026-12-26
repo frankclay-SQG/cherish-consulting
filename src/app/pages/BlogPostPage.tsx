@@ -1,38 +1,17 @@
 import { useState, useEffect } from "react";
-import { Link, useParams, useNavigate } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import { PortableText } from "@portabletext/react";
 import { SiteNav } from "../components/SiteNav";
 import { SiteFooter } from "../components/SiteFooter";
 import { CookieBanner } from "../components/CookieBanner";
-import { sanityClient } from "../../lib/sanity";
-
-interface SanityPost {
-  _id: string;
-  title: string;
-  slug: { current: string };
-  excerpt?: string;
-  publishedAt?: string;
-  body?: unknown[];
-  mainImage?: { asset?: { url: string }; alt?: string };
-  author?: { name: string };
-  categories?: { title: string }[];
-}
-
-const POST_QUERY = `*[_type == "post" && slug.current == $slug && publishedAt <= now()][0] {
-  _id,
-  title,
-  slug,
-  excerpt,
-  publishedAt,
-  body,
-  "mainImage": mainImage { "asset": asset->{ url }, alt },
-  "author": author->{ name },
-  "categories": categories[]->{ title }
-}`;
+import { fetchPost, type Post } from "../../lib/posts";
+import { useInitialData } from "../../lib/initialData";
+import { applyMeta, notFoundMeta, postMeta } from "../../seo";
+import NotFoundPage from "./NotFoundPage";
 
 function formatDate(iso?: string) {
   if (!iso) return "";
-  return new Date(iso).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
+  return new Date(iso).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric", timeZone: "America/New_York" });
 }
 
 // Portable Text components styled to match site aesthetic
@@ -106,17 +85,19 @@ const ptComponents = {
 
 export default function BlogPostPage() {
   const { slug } = useParams<{ slug: string }>();
-  const navigate = useNavigate();
-  const [post, setPost] = useState<SanityPost | null>(null);
-  const [loading, setLoading] = useState(true);
+  const { post: served, missingPost } = useInitialData();
+  const missing = missingPost !== undefined && missingPost === slug;
+  const initial = served?.slug.current === slug ? served : undefined;
+  const [post, setPost] = useState<Post | null>(initial ?? null);
+  const [loading, setLoading] = useState(!initial && !missing);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!slug) { navigate("/blog"); return; }
-    sanityClient
-      .fetch<SanityPost | null>(POST_QUERY, { slug })
+    if (initial) { applyMeta(postMeta(initial)); return; }
+    if (!slug || missing) return;
+    fetchPost(slug)
       .then(data => {
-        if (!data) { navigate("/blog"); return; }
+        applyMeta(data ? postMeta(data) : notFoundMeta);
         setPost(data);
         setLoading(false);
       })
@@ -124,7 +105,9 @@ export default function BlogPostPage() {
         setError(err instanceof Error ? err.message : "Failed to load post");
         setLoading(false);
       });
-  }, [slug, navigate]);
+  }, [slug, initial, missing]);
+
+  if (!loading && !error && !post) return <NotFoundPage />;
 
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col">

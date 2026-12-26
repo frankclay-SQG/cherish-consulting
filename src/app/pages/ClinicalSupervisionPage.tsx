@@ -4,6 +4,7 @@ import { Phone, ChevronDown, ChevronUp } from "lucide-react";
 import { SiteNav } from "../components/SiteNav";
 import { SiteFooter } from "../components/SiteFooter";
 import { CookieBanner } from "../components/CookieBanner";
+import { supervisionFaqs } from "../content/faqs";
 
 function StarDivider({ count = 3, className = "" }: { count?: number; className?: string }) {
   return (
@@ -28,33 +29,6 @@ const formats = [
   },
 ];
 
-const faqs: { q: string; a: string }[] = [
-  {
-    q: "What licensure tracks does Dr. Cherich supervise for?",
-    a: "Dr. Cherich provides clinical supervision for LPC and LCMHC candidates in Tennessee and Virginia. She is familiar with the hour requirements, supervision documentation, and board application processes in both states.",
-  },
-  {
-    q: "What stages of licensure can I be in?",
-    a: "Dr. Cherich supervises both practicum/internship students (pre-degree) and post-graduate associates accumulating supervised hours toward full licensure. Please contact her to confirm eligibility for your specific track.",
-  },
-  {
-    q: "Does supervision happen in person or via telehealth?",
-    a: "Both options are available. Telehealth supervision is fully accepted by the Tennessee and Virginia licensing boards, making it a convenient option for candidates in either state.",
-  },
-  {
-    q: "What documentation will I receive?",
-    a: "Dr. Cherich provides supervision logs and documentation suitable for licensure board submission. Documentation follows the format required by the Tennessee Health Related Boards and the Virginia Board of Counseling.",
-  },
-  {
-    q: "Can I transfer my supervision hours from another supervisor?",
-    a: "Yes, in most cases. If you have previously accumulated approved hours with another qualified supervisor, those hours count toward your total. Dr. Cherich can begin supervising at any point in your accumulation process.",
-  },
-  {
-    q: "What is the cost of supervision?",
-    a: "Please contact Dr. Cherich directly for current rates. Both individual and group supervision pricing is available. Rates vary by format and session length.",
-  },
-];
-
 function FAQItem({ q, a }: { q: string; a: string }) {
   const [open, setOpen] = useState(false);
   return (
@@ -73,11 +47,10 @@ function FAQItem({ q, a }: { q: string; a: string }) {
           <ChevronDown size={14} className="text-foreground/40 flex-shrink-0" />
         )}
       </button>
-      {open && (
-        <p className="text-[0.9rem] text-foreground/60 leading-relaxed pb-5">
-          {a}
-        </p>
-      )}
+      {/* Always in the HTML so search engines can read the answer; hidden until opened. */}
+      <p hidden={!open} className="text-[0.9rem] text-foreground/60 leading-relaxed pb-5">
+        {a}
+      </p>
     </div>
   );
 }
@@ -284,7 +257,7 @@ export default function ClinicalSupervisionPage() {
             Supervision — Common Questions
           </h2>
           <div>
-            {faqs.map((faq) => (
+            {supervisionFaqs.map((faq) => (
               <FAQItem key={faq.q} q={faq.q} a={faq.a} />
             ))}
           </div>

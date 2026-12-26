@@ -3,27 +3,8 @@ import { Link } from "react-router-dom";
 import { SiteNav } from "../components/SiteNav";
 import { SiteFooter } from "../components/SiteFooter";
 import { CookieBanner } from "../components/CookieBanner";
-import { sanityClient } from "../../lib/sanity";
-
-interface PostSummary {
-  _id: string;
-  title: string;
-  slug: { current: string };
-  excerpt?: string;
-  publishedAt?: string;
-  mainImage?: { asset?: { url: string }; alt?: string };
-  categories?: { title: string }[];
-}
-
-const BLOG_LIST_QUERY = `*[_type == "post" && publishedAt <= now()] | order(publishedAt desc) {
-  _id,
-  title,
-  slug,
-  excerpt,
-  publishedAt,
-  "mainImage": mainImage { "asset": asset->{ url }, alt },
-  "categories": categories[]->{ title }
-}`;
+import { fetchPosts, type PostSummary } from "../../lib/posts";
+import { useInitialData } from "../../lib/initialData";
 
 function StarDivider({ count = 3, className = "" }: { count?: number; className?: string }) {
   return (
@@ -37,20 +18,21 @@ function StarDivider({ count = 3, className = "" }: { count?: number; className?
 
 function formatDate(iso?: string) {
   if (!iso) return "";
-  return new Date(iso).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
+  return new Date(iso).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric", timeZone: "America/New_York" });
 }
 
 export default function BlogPage() {
-  const [posts, setPosts] = useState<PostSummary[]>([]);
-  const [loading, setLoading] = useState(true);
+  const initial = useInitialData().posts;
+  const [posts, setPosts] = useState<PostSummary[]>(initial ?? []);
+  const [loading, setLoading] = useState(!initial);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    sanityClient
-      .fetch<PostSummary[]>(BLOG_LIST_QUERY)
+    if (initial) return;
+    fetchPosts()
       .then(data => { setPosts(data); setLoading(false); })
       .catch(err => { setError(err instanceof Error ? err.message : "Failed to load posts"); setLoading(false); });
-  }, []);
+  }, [initial]);
 
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col">
